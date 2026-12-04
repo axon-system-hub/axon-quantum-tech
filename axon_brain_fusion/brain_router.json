@@ -1,0 +1,163 @@
+{
+  "schema_version": "1.0.0",
+  "architecture": "AXON_BRAIN_FUSION_6_REGIONS",
+  "cognitive_cycle": [
+    "1_PERCEIVE (Sensory Cortex / KIRI L0)",
+    "2_RECALL_EPISODIC (Hippocampus / Claude-Mem L1)",
+    "3_RECALL_SEMANTIC (Temporal Neocortex / AXON LanceDB + Ontology + gbrain L2)",
+    "4_DELIBERATE_AND_VERIFY (Prefrontal Cortex / Metacognition + Formal Verify L3)",
+    "5_EXECUTE_SKILL (Basal Ganglia & Cerebellum / Domain MCPs & Skills)",
+    "6_CONSOLIDATE (Hippocampus -> Neocortex Promotion via axon_fusion_bridge.py)"
+  ],
+  "regions": {
+    "sensory_cortex": {
+      "korean_name": "감각·시지각 피질",
+      "layer": "L0",
+      "role": "현재 코드베이스, 파일 의존성, Git Co-change, 화면/디바이스 상태의 실시간 지각",
+      "memory_stores": [
+        "D:\\kiri\\var\\axon-quantum.duckdb"
+      ],
+      "mcp_servers": ["kiri", "cua-driver", "artemis", "ovis-ocr"],
+      "primary_tools": [
+        "kiri:context_bundle",
+        "kiri:files_search",
+        "kiri:snippets_get",
+        "kiri:deps_closure",
+        "kiri:hybrid_search"
+      ],
+      "skills": [
+        "tri-fusion-control",
+        "cua-app-debugger",
+        "reverse-engineer-anything",
+        "axon-model-rea"
+      ],
+      "triggers": ["코드", "파일", "함수", "심볼", "의존성", "검색", "화면", "UI", "디바이스", "repo", "code", "diff"]
+    },
+    "hippocampus": {
+      "korean_name": "해마 (단기 에피소드 기억 & 응고)",
+      "layer": "L1",
+      "role": "세션 내 작업·시행착오·결정을 자동 기록하고, 3단계 점진적 회상(search->timeline->get_observations) 및 장기기억 승격 수행",
+      "memory_stores": [
+        "C:\\Users\\JayPark1004\\.claude-mem\\claude-mem.db",
+        "D:\\AxonMemoryOS\\fusion\\promoted_queue.jsonl"
+      ],
+      "mcp_servers": ["claude-mem"],
+      "primary_tools": [
+        "claude-mem:search",
+        "claude-mem:timeline",
+        "claude-mem:get_observations",
+        "claude-mem:save_memory",
+        "claude-mem:smart_search"
+      ],
+      "skills": [
+        "axon-brain-fusion"
+      ],
+      "triggers": ["어제", "이전 세션", "방금", "히스토리", "기억", "로그", "시행착오", "승격", "promote", "session", "memory"]
+    },
+    "temporal_neocortex": {
+      "korean_name": "측두엽 신피질 (영구 장기기억 · 의미망 · Engram)",
+      "layer": "L2",
+      "role": "검증된 사실(재증명 금지), 개념 간 온톨로지 그래프, 의미 벡터(LanceDB), 문서 지식 그래프(gbrain Postgres/pgvector) 영구 저장 및 추론",
+      "memory_stores": [
+        "H:\\.hermes\\axon_persistence\\ontology\\ontology.db",
+        "H:\\.hermes\\axon_persistence\\ontology\\vectors",
+        "H:\\.hermes\\axon_persistence\\daily_proven_ledger.jsonl",
+        "docker:gbrain-postgres (127.0.0.1:5433)"
+      ],
+      "mcp_servers": ["axon-memory-os", "axon-core", "graphify"],
+      "primary_tools": [
+        "axon-memory-os:lancedb_search",
+        "axon-memory-os:lancedb_ingest",
+        "axon-memory-os:ontology_connections",
+        "axon-memory-os:ontology_relational",
+        "axon-memory-os:ontology_context",
+        "axon-memory-os:get_daily_proven_facts",
+        "axon-memory-os:commit_daily_proven_fact",
+        "axon-memory-os:gbrain_status",
+        "axon-core:axon_memory",
+        "graphify:query_graph"
+      ],
+      "skills": [
+        "axon-ontology-ssot",
+        "axon-modular-lego-engine"
+      ],
+      "triggers": ["온톨로지", "원칙", "검증 사실", "지식 그래프", "engram", "lancedb", "gbrain", "postgres", "ssot", "ontology", "architecture"]
+    },
+    "prefrontal_cortex": {
+      "korean_name": "전전두엽 (사고 · 계획 · 메타인지 · 자기검증)",
+      "layer": "L3",
+      "role": "복잡한 추론, 환각/불확실성 억제, 형식 검증(Formal Verify), 불변 원칙 수호, L1->L2 승격 품질 게이트 판정",
+      "memory_stores": [
+        "C:\\Users\\JayPark1004\\.gemini\\antigravity\\scratch\\axon_meta_cognitive_memory\\meta_knowledge_store.db"
+      ],
+      "mcp_servers": ["axon-memory-os", "exaone"],
+      "primary_tools": [
+        "axon-memory-os:astra_formal_verify",
+        "axon-memory-os:astra_verify_robin",
+        "axon-memory-os:get_sovereign_principles",
+        "axon-memory-os:inscribe_principle",
+        "axon-memory-os:fable_self_repair_contract",
+        "axon-memory-os:jipkkoma_triad",
+        "exaone:exaone_chat"
+      ],
+      "skills": [
+        "axon-metacognitive-engine",
+        "axon-native-compute",
+        "axon-jacobian-sota-quant",
+        "axon-mlqt-ntc-openshell"
+      ],
+      "triggers": ["검증", "증명", "메타인지", "설계", "전략", "판단", "비교", "평가", "원리", "양자", "mlqt", "0-mul", "verify", "plan"]
+    },
+    "basal_ganglia_cerebellum": {
+      "korean_name": "기저핵·소뇌 (절차 기억 · 전문 스킬 실행)",
+      "layer": "EXEC",
+      "role": "도메인별 정밀 작업(반도체/EDA, CAD/3D, 음악/미디어, 웹/모바일 자동화, 리버스 엔지니어링)을 숙련된 절차(Skill)로 실행",
+      "memory_stores": [
+        "C:\\Users\\JayPark1004\\.gemini\\config\\skills",
+        "C:\\Users\\JayPark1004\\.agents\\skills"
+      ],
+      "mcp_servers": ["axon-ai-eda-studio", "cadcraft", "solidcraft", "artcraft", "axon_flstudio", "lilypond", "rea"],
+      "primary_tools": [
+        "axon-ai-eda-studio:axon_eda_unified_signoff",
+        "cadcraft:execute",
+        "solidcraft:execute",
+        "artcraft:artcraft_generate_image",
+        "axon_flstudio:flstudio_status"
+      ],
+      "skills": [
+        "axon-native-compute",
+        "axon-jacobian-sota-quant",
+        "axon-model-rea",
+        "cadcraft-drafting",
+        "solidcraft-modeling",
+        "artcraft-multimodal-studio",
+        "kpop-flstudio",
+        "nanobanana-slides",
+        "webapp-testing",
+        "frontend-design",
+        "deployments-cicd"
+      ],
+      "triggers": ["빌드", "합성", "rtl", "verilog", "cad", "3d", "도면", "음악", "fl studio", "이미지", "슬라이드", "배포", "테스트", "구현", "만들어"]
+    },
+    "corpus_callosum_thalamus": {
+      "korean_name": "뇌량·시상 (신경 라우팅 & 스웜 동기화)",
+      "layer": "BUS",
+      "role": "입력 과제를 뇌 영역별로 분배하고, L1->L2 승격 파이프라인 및 멀티에이전트(Swarm) 간 기억 동기화를 담당",
+      "memory_stores": [
+        "D:\\AxonMemoryOS\\fusion\\brain_router.json",
+        "D:\\AxonMemoryOS\\fusion\\promotion_watermark.json"
+      ],
+      "mcp_servers": ["axon-core", "axon-memory-os"],
+      "primary_tools": [
+        "axon-core:routing",
+        "axon-memory-os:swarm_broadcast",
+        "axon-memory-os:swarm_sync",
+        "axon-memory-os:swarm_memorize"
+      ],
+      "skills": [
+        "axon-brain-fusion"
+      ],
+      "triggers": ["스웜", "동기화", "라우팅", "융합", "통합", "브릿지", "swarm", "sync", "route", "fusion"]
+    }
+  }
+}
