@@ -45,6 +45,9 @@ AXON_STAGING_LEDGER = AXON_PERSISTENCE / "fusion_staged_observations.jsonl"
 AXON_META_DB = HOME / ".gemini" / "antigravity" / "scratch" / "axon_meta_cognitive_memory" / "meta_knowledge_store.db"
 
 FUSION_DIR = Path(r"D:\AxonMemoryOS\fusion")
+OBSIDIAN_VAULT = Path(r"D:\obsidian\axon")
+OBSIDIAN_BRAIN_DIR = OBSIDIAN_VAULT / "Brain_Fusion"
+OBSIDIAN_PROMOTED_DIR = OBSIDIAN_BRAIN_DIR / "Promoted"
 BRAIN_ROUTER_FILE = FUSION_DIR / "brain_router.json"
 WATERMARK_FILE = FUSION_DIR / "promotion_watermark.json"
 PROMOTED_QUEUE_FILE = FUSION_DIR / "promoted_queue.jsonl"
@@ -360,6 +363,11 @@ def cmd_status(_args: argparse.Namespace) -> int:
             "ontology_db": count_sqlite_rows(AXON_ONTOLOGY_DB, ["nodes", "edges", "entities"]),
             "daily_proven_ledger_entries": len(load_jsonl(AXON_DAILY_LEDGER)),
             "fusion_staged_entries": len(load_jsonl(AXON_STAGING_LEDGER)),
+            "obsidian_vault": {
+                "path": str(OBSIDIAN_VAULT),
+                "exists": OBSIDIAN_VAULT.exists(),
+                "brain_fusion_notes": len(list(OBSIDIAN_BRAIN_DIR.rglob("*.md"))) if OBSIDIAN_BRAIN_DIR.exists() else 0,
+            },
         },
         "L3_axon_metacog": {
             "meta_db_exists": AXON_META_DB.exists(),
@@ -589,6 +597,135 @@ def cmd_promote(args: argparse.Namespace) -> int:
     return 0
 
 
+def sync_obsidian_vault(kept_items: list[dict[str, Any]], dream_report: dict[str, Any] | None = None) -> dict[str, Any]:
+    """
+    Phase 5 (External Neocortex / Obsidian Vault Sync):
+    Exports AXON Perfect Brain MOC, Hebbian weights, and promoted memories
+    as YAML-frontmatter + Wikilink Markdown notes inside D:\\obsidian\\axon\\Brain_Fusion.
+    """
+    if not OBSIDIAN_VAULT.exists():
+        return {"synced": False, "reason": f"Vault not found: {OBSIDIAN_VAULT}"}
+
+    OBSIDIAN_BRAIN_DIR.mkdir(parents=True, exist_ok=True)
+    OBSIDIAN_PROMOTED_DIR.mkdir(parents=True, exist_ok=True)
+
+    hebbian = load_hebbian()
+    now_iso = utc_now().isoformat()
+
+    # 1. Write individual promoted memory notes
+    note_links: list[str] = []
+    for item in kept_items:
+        pid = str(item.get("promotion_id") or "FUSION-ITEM").replace("/", "_")
+        note_path = OBSIDIAN_PROMOTED_DIR / f"{pid}.md"
+        title = str(item.get("title") or pid).replace('"', "'")
+        fm = [
+            "---",
+            f'id: "{pid}"',
+            f'title: "{title}"',
+            f'project: "{item.get("project", "unknown")}"',
+            f'obs_type: "{item.get("obs_type", "observation")}"',
+            f'status: "{item.get("status", "STAGED")}"',
+            f'valid_from: "{item.get("valid_from", now_iso)}"',
+            f'valid_until: "{item.get("valid_until") or ""}"',
+            f'supersedes: "{item.get("supersedes") or ""}"',
+            f'retention_score: {item.get("retention_score", 1.0)}',
+            f'tags: [axon-brain, l1-promoted, {item.get("obs_type", "observation")}]',
+            "---",
+            "",
+            f"# {title}",
+            "",
+            f"- **Parent Hub**: [[AXON_Perfect_Brain_MOC]]",
+            f"- **Patent Spec**: [[AXON_PAT-41_Brain_Fusion_Spec]]",
+            f"- **Retention Score**: `{item.get('retention_score', 1.0)}`",
+            "",
+            "## Content",
+            str(item.get("content") or ""),
+            "",
+        ]
+        if item.get("supersedes"):
+            fm.append(f"## Bi-Temporal Lineage\n- Supersedes: [[{item['supersedes']}]]\n")
+        note_path.write_text("\n".join(fm), encoding="utf-8")
+        note_links.append(f"- [[{pid}]] — {title} (`{item.get('obs_type')}`, R=`{item.get('retention_score', 1.0)}`)")
+
+    # 2. Write / refresh AXON Perfect Brain MOC
+    rw = hebbian.get("region_weights", {})
+    sw = hebbian.get("skill_weights", {})
+    edges = hebbian.get("coactivation_edges", {})
+
+    moc_lines = [
+        "---",
+        'title: "AXON Perfect Brain — Map of Content (MOC)"',
+        'schema_version: "2.0.0-neuroscience-sota"',
+        f'updated_at: "{now_iso}"',
+        "tags: [axon-brain, moc, neuroscience, memory-os, pat-41]",
+        "---",
+        "",
+        "# AXON Perfect Brain — 6-Region Cognitive MOC",
+        "",
+        "## Core Documents",
+        "- [[AXON_PAT-41_Brain_Fusion_Spec]] — AXON-PAT-41 특허명세서 (6개 뇌 영역 + 4계층 융합 + Dreaming)",
+        "",
+        "## 6-Region Architecture & Hebbian Weights",
+        "| Region | Layer | Role | Hebbian Weight |",
+        "| --- | --- | --- | --- |",
+        f"| 감각·시지각 피질 (KIRI / CUA / Artemis) | L0 | 실시간 코드·AST·Co-change 지각 | `{rw.get('sensory_cortex', 1.0)}` |",
+        f"| 해마 (Claude-Mem / Local SQLite) | L1 | 단기 에피소드 버퍼 & 승격 | `{rw.get('hippocampus', 1.0)}` |",
+        f"| 측두엽 신피질 (LanceDB / Ontology / gbrain / Obsidian) | L2 | 영구 장기기억 & 시각화 지식 그래프 | `{rw.get('temporal_neocortex', 1.0)}` |",
+        f"| 전전두엽 (Metacognition / Astra / EXAONE) | L3 | 사고·계획·형식검증·원칙 수호 | `{rw.get('prefrontal_cortex', 1.0)}` |",
+        f"| 기저핵·소뇌 (EDA / CAD / Solid / Art / FL Studio) | EXEC | 전문 절차 기억(스킬) 실행 | `{rw.get('basal_ganglia_cerebellum', 1.0)}` |",
+        f"| 뇌량·시상 (Fusion Bridge v2.0 / Swarm) | BUS | 영역 간 라우팅 & 수면 응고 | `{rw.get('corpus_callosum_thalamus', 1.0)}` |",
+        "",
+        "## Top Co-Activated Brain Pathways (Hebbian Edges)",
+    ]
+    if edges:
+        for k, v in sorted(edges.items(), key=lambda kv: kv[1], reverse=True)[:10]:
+            moc_lines.append(f"- `{k}`: **{v}**")
+    else:
+        moc_lines.append("- (아직 강화된 경로 없음 — `route --reinforce` 또는 `reinforce` 실행 시 자동 누적)")
+
+    moc_lines.append("")
+    moc_lines.append("## Top Reinforced Skills")
+    if sw:
+        for k, v in sorted(sw.items(), key=lambda kv: kv[1], reverse=True)[:10]:
+            moc_lines.append(f"- `{k}`: **{v}**")
+    else:
+        moc_lines.append("- (기본 가중치 1.0)")
+
+    if dream_report:
+        moc_lines.extend([
+            "",
+            "## Latest Dreaming Consolidation Cycle",
+            f"- Timestamp: `{dream_report.get('timestamp')}`",
+            f"- NREM Promoted: `{dream_report.get('phase1_nrem_l1_scan', {}).get('new_promoted', 0)}`",
+            f"- SleepGate Conflicts Resolved: `{dream_report.get('phase2_sleepgate_bitemporal', {}).get('conflicts_resolved', 0)}`",
+            f"- Active Forgetting Archived: `{dream_report.get('phase3_active_forgetting', {}).get('forgotten_archived', 0)}`",
+        ])
+
+    moc_lines.append("")
+    moc_lines.append("## Promoted Episodic Notes (L1 -> L2-Vis)")
+    if note_links:
+        moc_lines.extend(note_links)
+    else:
+        moc_lines.append("- (아직 L1에서 승격된 에피소드 노트가 없습니다. `claude-mem` 사용 후 `dream --apply` 실행 시 자동 생성됩니다.)")
+
+    moc_path = OBSIDIAN_BRAIN_DIR / "AXON_Perfect_Brain_MOC.md"
+    moc_path.write_text("\n".join(moc_lines) + "\n", encoding="utf-8")
+
+    return {
+        "synced": True,
+        "moc_path": str(moc_path),
+        "promoted_notes_written": len(note_links),
+    }
+
+
+def cmd_obsidian_sync(_args: argparse.Namespace) -> int:
+    kept = load_jsonl(PROMOTED_QUEUE_FILE)
+    dream_rep = json.loads(DREAM_REPORT_FILE.read_text(encoding="utf-8")) if DREAM_REPORT_FILE.exists() else None
+    result = sync_obsidian_vault(kept, dream_rep)
+    print(json.dumps(result, ensure_ascii=False, indent=2))
+    return 0
+
+
 def cmd_dream(args: argparse.Namespace) -> int:
     """
     Offline Dreaming Consolidation Cycle (Sleep-Time Compute + EngramRAG + SleepGate):
@@ -649,6 +786,8 @@ def cmd_dream(args: argparse.Namespace) -> int:
         },
     }
     if args.apply:
+        obsidian_sync = sync_obsidian_vault(kept, report)
+        report["phase5_external_neocortex_obsidian"] = obsidian_sync
         FUSION_DIR.mkdir(parents=True, exist_ok=True)
         DREAM_REPORT_FILE.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
 
@@ -776,6 +915,7 @@ def main() -> int:
     p_dream.add_argument("--downscale-factor", type=float, default=0.98)
 
     sub.add_parser("selftest", help="Run in-memory verification of decay, bi-temporal conflicts, and forgetting")
+    sub.add_parser("obsidian-sync", help="Sync AXON Perfect Brain MOC, Hebbian weights, and promoted notes to Obsidian vault")
 
     p_idx = sub.add_parser("index-repo", help="Index a Git repository into L0 KIRI DuckDB")
     p_idx.add_argument("repo", help="Path to Git repository")
@@ -790,6 +930,7 @@ def main() -> int:
         "promote": cmd_promote,
         "dream": cmd_dream,
         "selftest": cmd_selftest,
+        "obsidian-sync": cmd_obsidian_sync,
         "index-repo": cmd_index_repo,
     }
     return handlers[args.command](args)

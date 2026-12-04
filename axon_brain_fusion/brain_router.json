@@ -62,9 +62,10 @@
         "H:\\.hermes\\axon_persistence\\ontology\\ontology.db",
         "H:\\.hermes\\axon_persistence\\ontology\\vectors",
         "H:\\.hermes\\axon_persistence\\daily_proven_ledger.jsonl",
-        "docker:gbrain-postgres (127.0.0.1:5433)"
+        "docker:gbrain-postgres (127.0.0.1:5433)",
+        "D:\\obsidian\\axon (External Neocortex / Obsidian Vault)"
       ],
-      "mcp_servers": ["axon-memory-os", "axon-core", "graphify"],
+      "mcp_servers": ["axon-memory-os", "axon-core", "graphify", "obsidian"],
       "primary_tools": [
         "axon-memory-os:lancedb_search",
         "axon-memory-os:lancedb_ingest",
@@ -75,13 +76,16 @@
         "axon-memory-os:commit_daily_proven_fact",
         "axon-memory-os:gbrain_status",
         "axon-core:axon_memory",
-        "graphify:query_graph"
+        "graphify:query_graph",
+        "obsidian:vault",
+        "obsidian:create_document_with_properties",
+        "obsidian:write_property"
       ],
       "skills": [
         "axon-ontology-ssot",
         "axon-modular-lego-engine"
       ],
-      "triggers": ["온톨로지", "원칙", "검증 사실", "지식 그래프", "engram", "lancedb", "gbrain", "postgres", "ssot", "ontology", "architecture"]
+      "triggers": ["온톨로지", "원칙", "검증 사실", "지식 그래프", "engram", "lancedb", "gbrain", "postgres", "ssot", "ontology", "architecture", "obsidian", "옵시디언", "볼트", "노트", "위키", "그래프뷰"]
     },
     "prefrontal_cortex": {
       "korean_name": "전전두엽 (사고 · 계획 · 메타인지 · 자기검증)",
